@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Coletor</string>
+    <string name="proximo_passo">Siga a ordem dos campos para registrar um item</string>
+    <string name="relatorio_do_dia">Relatório do Dia</string>
+    <string name="nenhum_endereco">Nenhum endereço bipado</string>
+    <string name="nenhum_endereco_descricao">Bipe um endereço para começar</string>
+    <string name="passo_cdb">1. Bipe o CDB do endereço</string>
+    <string name="passo_os">2. Bipe o número da O.S.</string>
+    <string name="passo_ean">3. Bipe o EAN do produto</string>
+    <string name="trocar_endereco">Trocar endereço</string>
+    <string name="ultimas_bipagens">Últimas bipagens</string>
+    <string name="nenhuma_bipagem_recente">As bipagens recentes aparecerão aqui</string>
+    <string name="ver_relatorio">Ver relatório do dia</string>
+    <string name="compartilhar_csv">Compartilhar CSV</string>
+    <string name="compartilhar_relatorio">Compartilhar relatório</string>
+    <string name="registro_salvo">Registro salvo</string>
+    <string name="erro_salvar_registro">Não foi possível salvar. Bipe novamente.</string>
+    <string name="nenhuma_bipagem">Nenhuma bipagem registrada hoje.</string>
+    <string name="erro_carregar_relatorio">Não foi possível carregar o relatório.</string>
+    <string name="erro_exportar_csv">Não foi possível gerar o CSV.</string>
+    <string name="resumo_relatorio">Total de itens bipados: %1$d • Endereços visitados: %2$d</string>
+    <string name="carregando">Carregando relatório</string>
+    <string name="relatorio_data">Relatório de %1$s</string>
+    <string name="voltar">Voltar</string>
+    <string name="endereco_atual">Endereço %1$s</string>
+    <string name="os_atual">O.S. %1$s</string>
+    <plurals name="itens_bipados">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d itens</item>
+    </plurals>
+    <string name="descricao_registro">%1$s, CDB %2$s, O.S. %3$s, EAN %4$s</string>
+    <string name="cdb_valor">CDB  %1$s</string>
+    <string name="os_valor">O.S.  %1$s</string>
+    <string name="ean_valor">EAN  %1$s</string>
+</resources>
