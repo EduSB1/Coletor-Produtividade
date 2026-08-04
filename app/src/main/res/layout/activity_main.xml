@@ -8,7 +8,7 @@
         android:id="@+id/toolbar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:minHeight="56dp"
+        android:minHeight="48dp"
         android:paddingStart="8dp"
         android:paddingEnd="8dp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -22,9 +22,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="16dp"
+        android:paddingStart="12dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="12dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolbar">
@@ -41,7 +41,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="12dp">
 
                 <TextView
                     android:id="@+id/tvEnderecoAtual"
@@ -56,9 +56,9 @@
                     android:id="@+id/tvEnderecoDetalhe"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="2dp"
                     android:text="@string/nenhum_endereco_descricao"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                     android:textColor="@color/text_secondary" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -66,9 +66,9 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="8dp"
             android:text="@string/proximo_passo"
-            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
             android:textColor="@color/text_secondary" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -76,7 +76,7 @@
             style="@style/Widget.Coletor.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:hint="@string/passo_cdb">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -87,7 +87,7 @@
                 android:imeOptions="actionNext"
                 android:inputType="text"
                 android:maxLines="1"
-                android:minHeight="56dp"
+                android:minHeight="52dp"
                 android:textSize="17sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -96,7 +96,7 @@
             style="@style/Widget.Coletor.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:hint="@string/passo_os">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -108,7 +108,7 @@
                 android:imeOptions="actionNext"
                 android:inputType="text"
                 android:maxLines="1"
-                android:minHeight="56dp"
+                android:minHeight="52dp"
                 android:textSize="17sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -117,7 +117,7 @@
             style="@style/Widget.Coletor.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:hint="@string/passo_ean">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -129,14 +129,14 @@
                 android:imeOptions="actionDone"
                 android:inputType="text"
                 android:maxLines="1"
-                android:minHeight="56dp"
+                android:minHeight="52dp"
                 android:textSize="17sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -154,60 +154,82 @@
                 android:id="@+id/btnTrocarEndereco"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
+                android:layout_height="44dp"
                 android:text="@string/trocar_endereco" />
         </LinearLayout>
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/tvTituloRecentes"
+    <!-- Título "Últimas bipagens" + Botão Limpar Histórico -->
+    <LinearLayout
+        android:id="@+id/headerRecentes"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="16dp"
-        android:text="@string/ultimas_bipagens"
-        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/contentHeader" />
+        app:layout_constraintTop_toBottomOf="@id/contentHeader">
+
+        <TextView
+            android:id="@+id/tvTituloRecentes"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/ultimas_bipagens"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLimparHistorico"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:textColor="@color/error"
+            app:icon="@drawable/ic_delete"
+            app:iconGravity="textStart"
+            app:iconSize="18dp"
+            app:iconTint="@color/error"
+            android:text="@string/limpar_historico" />
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvRecentes"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingStart="12dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="12dp"
+        android:paddingStart="8dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="8dp"
         android:paddingBottom="8dp"
         app:layout_constraintBottom_toTopOf="@id/btnRelatorio"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvTituloRecentes" />
+        app:layout_constraintTop_toBottomOf="@id/headerRecentes" />
 
     <TextView
         android:id="@+id/tvRecentesVazio"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:gravity="center"
-        android:padding="24dp"
+        android:padding="16dp"
         android:text="@string/nenhuma_bipagem_recente"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
         android:textColor="@color/text_secondary"
         app:layout_constraintBottom_toTopOf="@id/btnRelatorio"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvTituloRecentes" />
+        app:layout_constraintTop_toBottomOf="@id/headerRecentes" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnRelatorio"
         style="@style/Widget.Material3.Button.OutlinedButton"
         android:layout_width="0dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="12dp"
+        android:layout_height="56dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="8dp"
         android:text="@string/ver_relatorio"
         app:icon="@drawable/ic_report"
         app:iconGravity="textStart"

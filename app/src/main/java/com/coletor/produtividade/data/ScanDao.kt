@@ -1,14 +1,25 @@
 package com.coletor.produtividade.data
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 
 @Dao
 interface ScanDao {
 
     @Insert
     suspend fun insert(record: ScanRecord)
+
+    @Update
+    suspend fun update(record: ScanRecord)
+
+    @Delete
+    suspend fun delete(record: ScanRecord)
+
+    @Query("DELETE FROM scan_records")
+    suspend fun deleteAll()
 
     @Query("SELECT * FROM scan_records WHERE timestamp >= :inicioDoDia ORDER BY timestamp DESC")
     suspend fun getRegistrosDoDia(inicioDoDia: Long): List<ScanRecord>

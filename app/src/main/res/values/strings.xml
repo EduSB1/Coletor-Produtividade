@@ -32,4 +32,24 @@
     <string name="cdb_valor">CDB  %1$s</string>
     <string name="os_valor">O.S.  %1$s</string>
     <string name="ean_valor">EAN  %1$s</string>
+
+    <!-- Edição de registro -->
+    <string name="editar_registro">Editar registro</string>
+    <string name="salvar">Salvar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="excluir">Excluir</string>
+    <string name="registro_atualizado">Registro atualizado</string>
+    <string name="registro_excluido">Registro excluído</string>
+    <string name="erro_atualizar_registro">Não foi possível atualizar o registro.</string>
+    <string name="campo_cdb">CDB (Endereço)</string>
+    <string name="campo_os">O.S.</string>
+    <string name="campo_ean">EAN (Produto)</string>
+
+    <!-- Limpar histórico -->
+    <string name="limpar_historico">Limpar histórico</string>
+    <string name="confirmar_limpar_titulo">Limpar histórico</string>
+    <string name="confirmar_limpar_mensagem">Tem certeza que deseja limpar todo o histórico de bipagens?</string>
+    <string name="historico_limpo">Histórico limpo</string>
+    <string name="confirmar_excluir_titulo">Excluir registro</string>
+    <string name="confirmar_excluir_mensagem">Deseja excluir este registro?</string>
 </resources>

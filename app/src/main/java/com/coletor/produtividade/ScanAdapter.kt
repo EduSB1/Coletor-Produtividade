@@ -11,8 +11,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class ScanAdapter :
-    ListAdapter<ScanRecord, ScanAdapter.ScanViewHolder>(DiffCallback) {
+class ScanAdapter(
+    private val onItemClick: ((ScanRecord) -> Unit)? = null
+) : ListAdapter<ScanRecord, ScanAdapter.ScanViewHolder>(DiffCallback) {
 
     private val formatoHora = SimpleDateFormat("HH:mm:ss", Locale("pt", "BR"))
 
@@ -38,6 +39,11 @@ class ScanAdapter :
             item.os,
             item.ean
         )
+
+        // Toque no card abre edição
+        holder.itemView.setOnClickListener {
+            onItemClick?.invoke(item)
+        }
     }
 
     fun atualizar(novosItens: List<ScanRecord>) {

@@ -6,6 +6,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -13,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.coletor.produtividade.data.AppDatabase
 import com.coletor.produtividade.data.ScanRecord
 import com.coletor.produtividade.databinding.ActivityMainBinding
+import com.coletor.produtividade.databinding.DialogEditScanBinding
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -25,7 +27,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private val db by lazy { AppDatabase.getInstance(applicationContext) }
-    private val adapter = ScanAdapter()
+    private val adapter = ScanAdapter { registro -> mostrarDialogEditar(registro) }
 
     // Endereço (CDB) atualmente selecionado; permanece o mesmo enquanto
     // vários EANs forem bipados para o mesmo endereço.
@@ -55,6 +57,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnRelatorio.setOnClickListener {
             startActivity(android.content.Intent(this, ReportActivity::class.java))
         }
+        binding.btnLimparHistorico.setOnClickListener { confirmarLimparHistorico() }
 
         restaurarEstadoDaTela()
         carregarRecentes()
@@ -211,7 +214,100 @@ class MainActivity : AppCompatActivity() {
             val semRegistros = recentes.isEmpty()
             binding.tvRecentesVazio.visibility = if (semRegistros) View.VISIBLE else View.GONE
             binding.rvRecentes.visibility = if (semRegistros) View.GONE else View.VISIBLE
+            binding.btnLimparHistorico.visibility = if (semRegistros) View.GONE else View.VISIBLE
         }
+    }
+
+    // ── Edição de registro ──────────────────────────────────────────────
+
+    private fun mostrarDialogEditar(registro: ScanRecord) {
+        val dialogBinding = DialogEditScanBinding.inflate(layoutInflater)
+
+        // Preencher campos com valores atuais
+        dialogBinding.etEditCdb.setText(registro.cdb)
+        dialogBinding.etEditOs.setText(registro.os)
+        dialogBinding.etEditEan.setText(registro.ean)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.editar_registro)
+            .setView(dialogBinding.root)
+            .setPositiveButton(R.string.salvar, null) // setado depois para não fechar auto
+            .setNegativeButton(R.string.cancelar, null)
+            .setNeutralButton(R.string.excluir, null) // setado depois para confirmação
+            .create()
+
+        dialog.setOnShowListener {
+            // Botão Salvar
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val novoCdb = dialogBinding.etEditCdb.text.toString().trim()
+                val novoOs = dialogBinding.etEditOs.text.toString().trim()
+                val novoEan = dialogBinding.etEditEan.text.toString().trim()
+
+                if (novoCdb.isBlank() || novoEan.isBlank()) {
+                    Toast.makeText(this, "CDB e EAN são obrigatórios", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                val registroAtualizado = registro.copy(cdb = novoCdb, os = novoOs, ean = novoEan)
+                lifecycleScope.launch {
+                    runCatching { db.scanDao().update(registroAtualizado) }
+                        .onSuccess {
+                            Toast.makeText(this@MainActivity, R.string.registro_atualizado, Toast.LENGTH_SHORT).show()
+                            carregarRecentes()
+                        }
+                        .onFailure {
+                            Toast.makeText(this@MainActivity, R.string.erro_atualizar_registro, Toast.LENGTH_SHORT).show()
+                        }
+                }
+                dialog.dismiss()
+            }
+
+            // Botão Excluir (neutro) — pedir confirmação
+            val btnExcluir = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+            btnExcluir.setTextColor(ContextCompat.getColor(this, R.color.error))
+            btnExcluir.setOnClickListener {
+                confirmarExcluirRegistro(registro)
+                dialog.dismiss()
+            }
+        }
+
+        dialog.show()
+    }
+
+    private fun confirmarExcluirRegistro(registro: ScanRecord) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.confirmar_excluir_titulo)
+            .setMessage(R.string.confirmar_excluir_mensagem)
+            .setPositiveButton(R.string.excluir) { _, _ ->
+                lifecycleScope.launch {
+                    runCatching { db.scanDao().delete(registro) }
+                        .onSuccess {
+                            Toast.makeText(this@MainActivity, R.string.registro_excluido, Toast.LENGTH_SHORT).show()
+                            carregarRecentes()
+                        }
+                }
+            }
+            .setNegativeButton(R.string.cancelar, null)
+            .show()
+    }
+
+    // ── Limpar histórico ────────────────────────────────────────────────
+
+    private fun confirmarLimparHistorico() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.confirmar_limpar_titulo)
+            .setMessage(R.string.confirmar_limpar_mensagem)
+            .setPositiveButton(R.string.excluir) { _, _ ->
+                lifecycleScope.launch {
+                    runCatching { db.scanDao().deleteAll() }
+                        .onSuccess {
+                            Toast.makeText(this@MainActivity, R.string.historico_limpo, Toast.LENGTH_SHORT).show()
+                            carregarRecentes()
+                        }
+                }
+            }
+            .setNegativeButton(R.string.cancelar, null)
+            .show()
     }
 }
 
