@@ -126,10 +126,32 @@
                 android:layout_height="wrap_content"
                 android:enabled="false"
                 android:importantForAutofill="no"
-                android:imeOptions="actionDone"
+                android:imeOptions="actionNext"
                 android:inputType="text"
                 android:maxLines="1"
                 android:minHeight="52dp"
+                android:textSize="17sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layoutQtdCaixas"
+            style="@style/Widget.Coletor.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:hint="@string/passo_qtd_caixas">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etQtdCaixas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:importantForAutofill="no"
+                android:imeOptions="actionDone"
+                android:inputType="number"
+                android:maxLines="1"
+                android:minHeight="52dp"
+                android:text="1"
                 android:textSize="17sp" />
         </com.google.android.material.textfield.TextInputLayout>
 

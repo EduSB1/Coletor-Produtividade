@@ -7,6 +7,7 @@
     <string name="passo_cdb">1. Bipe o CDB do endereço</string>
     <string name="passo_os">2. Bipe o número da O.S.</string>
     <string name="passo_ean">3. Bipe o EAN do produto</string>
+    <string name="passo_qtd_caixas">4. Informe a quantidade de caixas</string>
     <string name="trocar_endereco">Trocar endereço</string>
     <string name="ultimas_bipagens">Últimas bipagens</string>
     <string name="nenhuma_bipagem_recente">As bipagens recentes aparecerão aqui</string>
@@ -32,6 +33,7 @@
     <string name="cdb_valor">CDB  %1$s</string>
     <string name="os_valor">O.S.  %1$s</string>
     <string name="ean_valor">EAN  %1$s</string>
+    <string name="qtd_caixas_valor">%1$s Cx</string>
 
     <!-- Edição de registro -->
     <string name="editar_registro">Editar registro</string>
@@ -44,6 +46,7 @@
     <string name="campo_cdb">CDB (Endereço)</string>
     <string name="campo_os">O.S.</string>
     <string name="campo_ean">EAN (Produto)</string>
+    <string name="campo_qtd_caixas">Qtd. Caixas</string>
 
     <!-- Limpar histórico -->
     <string name="limpar_historico">Limpar histórico</string>

@@ -32,13 +32,14 @@ class ScanAdapter(
         holder.binding.tvCdb.text = context.getString(R.string.cdb_valor, item.cdb)
         holder.binding.tvOs.text = context.getString(R.string.os_valor, item.os)
         holder.binding.tvEan.text = context.getString(R.string.ean_valor, item.ean)
+        holder.binding.tvQtdCaixas.text = context.getString(R.string.qtd_caixas_valor, item.quantidadeCaixas.toString())
         holder.itemView.contentDescription = context.getString(
             R.string.descricao_registro,
             hora,
             item.cdb,
             item.os,
             item.ean
-        )
+        ) + ", " + item.quantidadeCaixas + " caixas"
 
         // Toque no card abre edição
         holder.itemView.setOnClickListener {

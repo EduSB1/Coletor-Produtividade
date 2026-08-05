@@ -24,7 +24,7 @@ interface ScanDao {
     @Query("SELECT * FROM scan_records WHERE timestamp >= :inicioDoDia ORDER BY timestamp DESC")
     suspend fun getRegistrosDoDia(inicioDoDia: Long): List<ScanRecord>
 
-    @Query("SELECT COUNT(*) FROM scan_records WHERE timestamp >= :inicioDoDia")
+    @Query("SELECT COALESCE(SUM(quantidadeCaixas), 0) FROM scan_records WHERE timestamp >= :inicioDoDia")
     suspend fun getTotalDoDia(inicioDoDia: Long): Int
 
     @Query("SELECT COUNT(DISTINCT cdb) FROM scan_records WHERE timestamp >= :inicioDoDia")

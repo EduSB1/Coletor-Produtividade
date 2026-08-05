@@ -27,13 +27,14 @@ object CsvExporter {
         val formatoHora = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale("pt", "BR"))
 
         FileWriter(arquivo).use { writer ->
-            writer.append("CDB (Endereço);O.S.;EAN (Produto);Data/Hora\n")
+            writer.append("CDB (Endereço);O.S.;EAN (Produto);Qtd. Caixas;Data/Hora\n")
             for (registro in registros) {
                 writer.append(
                     listOf(
                         registro.cdb,
                         registro.os,
                         registro.ean,
+                        registro.quantidadeCaixas.toString(),
                         formatoHora.format(Date(registro.timestamp))
                     ).joinToString(";") { protegerCampo(it) }
                 )

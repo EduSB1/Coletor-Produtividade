@@ -65,4 +65,23 @@
             android:textSize="16sp" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/layoutEditQtdCaixas"
+        style="@style/Widget.Coletor.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/campo_qtd_caixas">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etEditQtdCaixas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLines="1"
+            android:minHeight="52dp"
+            android:textSize="16sp" />
+    </com.google.android.material.textfield.TextInputLayout>
+
 </LinearLayout>

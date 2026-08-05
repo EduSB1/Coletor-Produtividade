@@ -22,6 +22,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val STATE_CDB = "state_cdb"
         private const val STATE_OS = "state_os"
+        private const val STATE_EAN = "state_ean"
         private const val STATE_CONTADOR = "state_contador"
     }
 
@@ -35,6 +36,8 @@ class MainActivity : AppCompatActivity() {
     // Número da O.S. atualmente selecionado; permanece o mesmo enquanto
     // vários EANs forem bipados para a mesma O.S.
     private var osAtual: String? = null
+    // EAN atualmente selecionado; só tem valor enquanto espera a digitação da quantidade de caixas.
+    private var eanAtual: String? = null
     private var contadorEnderecoAtual = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,11 +50,13 @@ class MainActivity : AppCompatActivity() {
 
         cdbAtual = savedInstanceState?.getString(STATE_CDB)
         osAtual = savedInstanceState?.getString(STATE_OS)
+        eanAtual = savedInstanceState?.getString(STATE_EAN)
         contadorEnderecoAtual = savedInstanceState?.getInt(STATE_CONTADOR) ?: 0
 
         configurarCampoCdb()
         configurarCampoOs()
         configurarCampoEan()
+        configurarCampoQtdCaixas()
 
         binding.btnTrocarEndereco.setOnClickListener { trocarEndereco() }
         binding.btnRelatorio.setOnClickListener {
@@ -66,6 +71,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString(STATE_CDB, cdbAtual)
         outState.putString(STATE_OS, osAtual)
+        outState.putString(STATE_EAN, eanAtual)
         outState.putInt(STATE_CONTADOR, contadorEnderecoAtual)
         super.onSaveInstanceState(outState)
     }
@@ -78,8 +84,10 @@ class MainActivity : AppCompatActivity() {
             binding.etCdb.requestFocus()
         } else if (osAtual == null) {
             binding.etOs.requestFocus()
-        } else {
+        } else if (eanAtual == null) {
             binding.etEan.requestFocus()
+        } else {
+            binding.etQtdCaixas.requestFocus()
         }
     }
 
@@ -114,7 +122,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Trata o Enter/terminador que o leitor envia após o EAN e já salva o registro. */
+    /** Trata o Enter/terminador que o leitor envia após o EAN e habilita o campo de quantidade. */
     private fun configurarCampoEan() {
         binding.etEan.setOnEnterListener { texto ->
             val cdb = cdbAtual
@@ -129,17 +137,48 @@ class MainActivity : AppCompatActivity() {
             }
             if (texto.isBlank()) return@setOnEnterListener
 
-            salvarRegistro(cdb, os, texto.trim())
-            binding.etEan.text?.clear()
+            eanAtual = texto.trim()
+            binding.etEan.isEnabled = false
+            binding.etQtdCaixas.isEnabled = true
+            atualizarEtapaVisivel()
+            binding.etQtdCaixas.requestFocus()
+            binding.etQtdCaixas.selectAll()
         }
     }
 
-    private fun salvarRegistro(cdb: String, os: String, ean: String) {
-        val registro = ScanRecord(cdb = cdb, os = os, ean = ean, timestamp = System.currentTimeMillis())
+    /** Trata o Enter no campo de quantidade e salva o registro. */
+    private fun configurarCampoQtdCaixas() {
+        binding.etQtdCaixas.setOnEnterListener { texto ->
+            val cdb = cdbAtual
+            val os = osAtual
+            val ean = eanAtual
+            if (cdb == null || os == null || ean == null) return@setOnEnterListener
+            
+            val qtd = texto.toIntOrNull() ?: 1
+            if (qtd <= 0) {
+                Toast.makeText(this, "Quantidade inválida", Toast.LENGTH_SHORT).show()
+                return@setOnEnterListener
+            }
+
+            salvarRegistro(cdb, os, ean, qtd)
+            
+            // Prepara para o próximo EAN
+            binding.etEan.text?.clear()
+            binding.etQtdCaixas.setText("1")
+            eanAtual = null
+            binding.etQtdCaixas.isEnabled = false
+            binding.etEan.isEnabled = true
+            atualizarEtapaVisivel()
+            binding.etEan.requestFocus()
+        }
+    }
+
+    private fun salvarRegistro(cdb: String, os: String, ean: String, qtd: Int) {
+        val registro = ScanRecord(cdb = cdb, os = os, ean = ean, quantidadeCaixas = qtd, timestamp = System.currentTimeMillis())
         lifecycleScope.launch {
             runCatching { db.scanDao().insert(registro) }
                 .onSuccess {
-                    contadorEnderecoAtual++
+                    contadorEnderecoAtual += qtd
                     atualizarCabecalhoEndereco()
                     carregarRecentes()
                     binding.tvStatus.text = getString(R.string.registro_salvo)
@@ -156,9 +195,11 @@ class MainActivity : AppCompatActivity() {
     private fun restaurarEstadoDaTela() {
         binding.etCdb.isEnabled = cdbAtual == null
         binding.etOs.isEnabled = cdbAtual != null && osAtual == null
-        binding.etEan.isEnabled = osAtual != null
+        binding.etEan.isEnabled = osAtual != null && eanAtual == null
+        binding.etQtdCaixas.isEnabled = eanAtual != null
         cdbAtual?.let { binding.etCdb.setText(it) }
         osAtual?.let { binding.etOs.setText(it) }
+        eanAtual?.let { binding.etEan.setText(it) }
         atualizarCabecalhoEndereco()
         atualizarEtapaVisivel()
     }
@@ -166,13 +207,16 @@ class MainActivity : AppCompatActivity() {
     private fun trocarEndereco() {
         cdbAtual = null
         osAtual = null
+        eanAtual = null
         contadorEnderecoAtual = 0
         binding.etCdb.text?.clear()
         binding.etOs.text?.clear()
         binding.etEan.text?.clear()
+        binding.etQtdCaixas.setText("1")
         binding.etCdb.isEnabled = true
         binding.etOs.isEnabled = false
         binding.etEan.isEnabled = false
+        binding.etQtdCaixas.isEnabled = false
         atualizarEtapaVisivel()
         binding.tvEnderecoAtual.setText(R.string.nenhum_endereco)
         binding.tvEnderecoDetalhe.setText(R.string.nenhum_endereco_descricao)
@@ -203,7 +247,8 @@ class MainActivity : AppCompatActivity() {
     private fun atualizarEtapaVisivel() {
         binding.layoutCdb.visibility = if (cdbAtual == null) View.VISIBLE else View.GONE
         binding.layoutOs.visibility = if (cdbAtual != null && osAtual == null) View.VISIBLE else View.GONE
-        binding.layoutEan.visibility = if (osAtual != null) View.VISIBLE else View.GONE
+        binding.layoutEan.visibility = if (osAtual != null && eanAtual == null) View.VISIBLE else View.GONE
+        binding.layoutQtdCaixas.visibility = if (eanAtual != null) View.VISIBLE else View.GONE
         binding.btnTrocarEndereco.visibility = if (cdbAtual != null) View.VISIBLE else View.INVISIBLE
     }
 
@@ -227,6 +272,7 @@ class MainActivity : AppCompatActivity() {
         dialogBinding.etEditCdb.setText(registro.cdb)
         dialogBinding.etEditOs.setText(registro.os)
         dialogBinding.etEditEan.setText(registro.ean)
+        dialogBinding.etEditQtdCaixas.setText(registro.quantidadeCaixas.toString())
 
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.editar_registro)
@@ -242,13 +288,20 @@ class MainActivity : AppCompatActivity() {
                 val novoCdb = dialogBinding.etEditCdb.text.toString().trim()
                 val novoOs = dialogBinding.etEditOs.text.toString().trim()
                 val novoEan = dialogBinding.etEditEan.text.toString().trim()
+                val novaQtdTexto = dialogBinding.etEditQtdCaixas.text.toString().trim()
 
                 if (novoCdb.isBlank() || novoEan.isBlank()) {
                     Toast.makeText(this, "CDB e EAN são obrigatórios", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
+                
+                val novaQtd = novaQtdTexto.toIntOrNull() ?: 1
+                if (novaQtd <= 0) {
+                    Toast.makeText(this, "Quantidade inválida", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
 
-                val registroAtualizado = registro.copy(cdb = novoCdb, os = novoOs, ean = novoEan)
+                val registroAtualizado = registro.copy(cdb = novoCdb, os = novoOs, ean = novoEan, quantidadeCaixas = novaQtd)
                 lifecycleScope.launch {
                     runCatching { db.scanDao().update(registroAtualizado) }
                         .onSuccess {

@@ -11,5 +11,6 @@ data class ScanRecord(
     val cdb: String,        // código do endereço (bipado)
     val os: String = "",    // número da O.S. (bipado)
     val ean: String,        // código do produto (bipado)
+    val quantidadeCaixas: Int = 1, // quantidade de caixas
     val timestamp: Long     // horário da bipagem em millis (System.currentTimeMillis())
 )
