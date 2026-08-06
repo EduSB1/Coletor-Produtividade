@@ -23,7 +23,10 @@ class ReportActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityReportBinding.inflate(layoutInflater)
+        // Mesma lógica do MainActivity: layout dedicado, mais compacto, só na
+        // coletora (tela 480x800px); em qualquer outro aparelho, nada muda.
+        val layoutRes = if (isColetora(this)) R.layout.activity_report_coletora else R.layout.activity_report
+        binding = ActivityReportBinding.bind(layoutInflater.inflate(layoutRes, null))
         setContentView(binding.root)
 
         binding.rvRelatorio.layoutManager = LinearLayoutManager(this)

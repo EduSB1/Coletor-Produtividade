@@ -1,5 +1,6 @@
 package com.coletor.produtividade
 
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -8,6 +9,7 @@ import android.os.VibratorManager
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -55,7 +57,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
+        // Na coletora (tela 480x800px), usa um layout dedicado, mais compacto,
+        // pra caber tudo na tela pequena sem esconder a lista de bipagens
+        // recentes nem o botão de relatório. Em qualquer outro aparelho, o
+        // layout padrão continua exatamente como era.
+        val layoutRes = if (isColetora(this)) R.layout.activity_main_coletora else R.layout.activity_main
+        binding = ActivityMainBinding.bind(layoutInflater.inflate(layoutRes, null))
         setContentView(binding.root)
 
         binding.rvRecentes.layoutManager = LinearLayoutManager(this)
@@ -70,6 +77,14 @@ class MainActivity : AppCompatActivity() {
         configurarCampoOs()
         configurarCampoEan()
         configurarCampoQtdCaixas()
+
+        // A entrada normal é o leitor de código de barras (que "digita" via evento de
+        // tecla); o teclado na tela só deve aparecer se o usuário tocar o campo de propósito
+        // para fazer um ajuste manual.
+        binding.etCdb.permitirTecladoManual()
+        binding.etOs.permitirTecladoManual()
+        binding.etEan.permitirTecladoManual()
+        binding.etQtdCaixas.permitirTecladoManual()
 
         binding.btnTrocarEndereco.setOnClickListener { trocarEndereco() }
         binding.btnRelatorio.setOnClickListener {
@@ -94,13 +109,13 @@ class MainActivity : AppCompatActivity() {
         // Sempre volta o foco pro campo certo quando o usuário retorna à tela
         // (ex: depois de ver o relatório), pra já poder continuar bipando.
         if (cdbAtual == null) {
-            binding.etCdb.requestFocus()
+            binding.etCdb.focarSemTeclado()
         } else if (osAtual == null) {
-            binding.etOs.requestFocus()
+            binding.etOs.focarSemTeclado()
         } else if (eanAtual == null) {
-            binding.etEan.requestFocus()
+            binding.etEan.focarSemTeclado()
         } else {
-            binding.etQtdCaixas.requestFocus()
+            binding.etQtdCaixas.focarSemTeclado()
         }
     }
 
@@ -116,7 +131,7 @@ class MainActivity : AppCompatActivity() {
             binding.etCdb.isEnabled = false
             binding.etOs.isEnabled = true
             atualizarEtapaVisivel()
-            binding.etOs.requestFocus()
+            binding.etOs.focarSemTeclado()
         }
     }
 
@@ -131,7 +146,7 @@ class MainActivity : AppCompatActivity() {
             binding.etOs.isEnabled = false
             binding.etEan.isEnabled = true
             atualizarEtapaVisivel()
-            binding.etEan.requestFocus()
+            binding.etEan.focarSemTeclado()
         }
     }
 
@@ -156,7 +171,7 @@ class MainActivity : AppCompatActivity() {
             binding.etEan.isEnabled = false
             binding.etQtdCaixas.isEnabled = true
             atualizarEtapaVisivel()
-            binding.etQtdCaixas.requestFocus()
+            binding.etQtdCaixas.focarSemTeclado()
             binding.etQtdCaixas.selectAll()
         }
     }
@@ -185,7 +200,7 @@ class MainActivity : AppCompatActivity() {
             binding.etQtdCaixas.isEnabled = false
             binding.etEan.isEnabled = true
             atualizarEtapaVisivel()
-            binding.etEan.requestFocus()
+            binding.etEan.focarSemTeclado()
         }
     }
 
@@ -259,7 +274,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvEnderecoAtual.setText(R.string.nenhum_endereco)
         binding.tvEnderecoDetalhe.setText(R.string.nenhum_endereco_descricao)
         binding.tvStatus.text = ""
-        binding.etCdb.requestFocus()
+        binding.etCdb.focarSemTeclado()
     }
 
     private fun atualizarCabecalhoEndereco() {
@@ -304,7 +319,12 @@ class MainActivity : AppCompatActivity() {
     // ── Edição de registro ──────────────────────────────────────────────
 
     private fun mostrarDialogEditar(registro: ScanRecord) {
-        val dialogBinding = DialogEditScanBinding.inflate(layoutInflater)
+        // Na coletora, o layout do diálogo vem dentro de um ScrollView (o AlertDialog
+        // não rola uma view customizada por conta própria); em qualquer outro
+        // aparelho, o layout padrão continua exatamente como era.
+        val dialogLayoutRes =
+            if (isColetora(this)) R.layout.dialog_edit_scan_coletora else R.layout.dialog_edit_scan
+        val dialogBinding = DialogEditScanBinding.bind(layoutInflater.inflate(dialogLayoutRes, null))
 
         // Preencher campos com valores atuais
         dialogBinding.etEditCdb.setText(registro.cdb)
@@ -423,5 +443,27 @@ private fun EditText.setOnEnterListener(onEnter: (String) -> Unit) {
         } else {
             false
         }
+    }
+}
+
+/**
+ * Move o foco para o campo sem deixar o teclado virtual abrir. Usado após cada
+ * bipagem: o foco muda de campo por código, e quem "digita" ali é o leitor de
+ * código de barras — o teclado na tela só ocuparia espaço na tela pequena da coletora.
+ */
+private fun EditText.focarSemTeclado() {
+    requestFocus()
+    post {
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(windowToken, 0)
+    }
+}
+
+/** Permite abrir o teclado manualmente ao tocar no campo, para ajustes manuais. */
+@Suppress("DEPRECATION")
+private fun EditText.permitirTecladoManual() {
+    setOnClickListener {
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.showSoftInput(this, InputMethodManager.SHOW_FORCED)
     }
 }
