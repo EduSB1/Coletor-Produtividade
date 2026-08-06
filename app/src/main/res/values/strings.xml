@@ -30,6 +30,10 @@
         <item quantity="other">%1$d itens</item>
     </plurals>
     <string name="descricao_registro">%1$s, CDB %2$s, O.S. %3$s, EAN %4$s</string>
+    <plurals name="descricao_registro_caixas">
+        <item quantity="one">%1$d caixa</item>
+        <item quantity="other">%1$d caixas</item>
+    </plurals>
     <string name="cdb_valor">CDB  %1$s</string>
     <string name="os_valor">O.S.  %1$s</string>
     <string name="ean_valor">EAN  %1$s</string>

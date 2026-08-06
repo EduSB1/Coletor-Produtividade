@@ -19,6 +19,7 @@ object CsvExporter {
         check(pastaRelatorios.exists() || pastaRelatorios.mkdirs()) {
             "Não foi possível criar a pasta de relatórios"
         }
+        pastaRelatorios.listFiles()?.forEach { it.delete() }
 
         val formatoArquivo = SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale("pt", "BR"))
         val nomeArquivo = "relatorio_${formatoArquivo.format(Date())}.csv"

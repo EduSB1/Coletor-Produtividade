@@ -176,7 +176,7 @@
                 android:id="@+id/btnTrocarEndereco"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:text="@string/trocar_endereco" />
         </LinearLayout>
     </LinearLayout>
@@ -207,7 +207,7 @@
             android:id="@+id/btnLimparHistorico"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="48dp"
             android:textColor="@color/error"
             app:icon="@drawable/ic_delete"
             app:iconGravity="textStart"

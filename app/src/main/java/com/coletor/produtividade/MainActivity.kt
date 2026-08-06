@@ -1,6 +1,10 @@
 package com.coletor.produtividade
 
+import android.os.Build
 import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -15,6 +19,7 @@ import com.coletor.produtividade.data.AppDatabase
 import com.coletor.produtividade.data.ScanRecord
 import com.coletor.produtividade.databinding.ActivityMainBinding
 import com.coletor.produtividade.databinding.DialogEditScanBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -29,6 +34,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val db by lazy { AppDatabase.getInstance(applicationContext) }
     private val adapter = ScanAdapter { registro -> mostrarDialogEditar(registro) }
+    private val vibrator by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(VIBRATOR_SERVICE) as Vibrator
+        }
+    }
 
     // Endereço (CDB) atualmente selecionado; permanece o mesmo enquanto
     // vários EANs forem bipados para o mesmo endereço.
@@ -129,10 +142,12 @@ class MainActivity : AppCompatActivity() {
             val os = osAtual
             if (cdb == null) {
                 Toast.makeText(this, "Bipe o CDB do endereço primeiro", Toast.LENGTH_SHORT).show()
+                vibrarErro()
                 return@setOnEnterListener
             }
             if (os == null) {
                 Toast.makeText(this, "Bipe o número da O.S. primeiro", Toast.LENGTH_SHORT).show()
+                vibrarErro()
                 return@setOnEnterListener
             }
             if (texto.isBlank()) return@setOnEnterListener
@@ -157,6 +172,7 @@ class MainActivity : AppCompatActivity() {
             val qtd = texto.toIntOrNull() ?: 1
             if (qtd <= 0) {
                 Toast.makeText(this, "Quantidade inválida", Toast.LENGTH_SHORT).show()
+                vibrarErro()
                 return@setOnEnterListener
             }
 
@@ -183,12 +199,34 @@ class MainActivity : AppCompatActivity() {
                     carregarRecentes()
                     binding.tvStatus.text = getString(R.string.registro_salvo)
                     binding.tvStatus.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.success))
+                    vibrarSucesso()
                 }
                 .onFailure {
                     binding.tvStatus.text = getString(R.string.erro_salvar_registro)
                     binding.tvStatus.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.error))
                     Toast.makeText(this@MainActivity, R.string.erro_salvar_registro, Toast.LENGTH_LONG).show()
+                    vibrarErro()
                 }
+        }
+    }
+
+    /** Vibração curta e única: confirma o sucesso da bipagem sem exigir atenção visual. */
+    private fun vibrarSucesso() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrator.vibrate(VibrationEffect.createOneShot(35, VibrationEffect.DEFAULT_AMPLITUDE))
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(35)
+        }
+    }
+
+    /** Vibração dupla: sinaliza erro/validação sem exigir atenção visual. */
+    private fun vibrarErro() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 40, 60, 40), -1))
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(longArrayOf(0, 40, 60, 40), -1)
         }
     }
 
@@ -274,7 +312,7 @@ class MainActivity : AppCompatActivity() {
         dialogBinding.etEditEan.setText(registro.ean)
         dialogBinding.etEditQtdCaixas.setText(registro.quantidadeCaixas.toString())
 
-        val dialog = AlertDialog.Builder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.editar_registro)
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.salvar, null) // setado depois para não fechar auto
@@ -328,7 +366,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun confirmarExcluirRegistro(registro: ScanRecord) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.confirmar_excluir_titulo)
             .setMessage(R.string.confirmar_excluir_mensagem)
             .setPositiveButton(R.string.excluir) { _, _ ->
@@ -347,7 +385,7 @@ class MainActivity : AppCompatActivity() {
     // ── Limpar histórico ────────────────────────────────────────────────
 
     private fun confirmarLimparHistorico() {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(R.string.confirmar_limpar_titulo)
             .setMessage(R.string.confirmar_limpar_mensagem)
             .setPositiveButton(R.string.excluir) { _, _ ->
