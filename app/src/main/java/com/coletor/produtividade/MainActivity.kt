@@ -8,8 +8,10 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -123,8 +125,18 @@ class MainActivity : AppCompatActivity() {
     private fun configurarCampoCdb() {
         binding.etCdb.setOnEnterListener { texto ->
             if (texto.isBlank()) return@setOnEnterListener
+            val valor = texto.trim()
+            if (!ValidacaoCampos.cdbValido(valor)) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.erro_cdb_invalido, ValidacaoCampos.CDB_MIN, ValidacaoCampos.CDB_MAX),
+                    Toast.LENGTH_SHORT
+                ).show()
+                vibrarErro()
+                return@setOnEnterListener
+            }
 
-            cdbAtual = texto.trim()
+            cdbAtual = valor
             contadorEnderecoAtual = 0
             atualizarCabecalhoEndereco()
 
@@ -139,8 +151,18 @@ class MainActivity : AppCompatActivity() {
     private fun configurarCampoOs() {
         binding.etOs.setOnEnterListener { texto ->
             if (texto.isBlank()) return@setOnEnterListener
+            val valor = texto.trim()
+            if (!ValidacaoCampos.osValido(valor)) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.erro_os_invalido, ValidacaoCampos.OS_MIN, ValidacaoCampos.OS_MAX),
+                    Toast.LENGTH_SHORT
+                ).show()
+                vibrarErro()
+                return@setOnEnterListener
+            }
 
-            osAtual = texto.trim()
+            osAtual = valor
             atualizarCabecalhoEndereco()
 
             binding.etOs.isEnabled = false
@@ -166,8 +188,18 @@ class MainActivity : AppCompatActivity() {
                 return@setOnEnterListener
             }
             if (texto.isBlank()) return@setOnEnterListener
+            val valor = texto.trim()
+            if (!ValidacaoCampos.eanValido(valor)) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.erro_ean_invalido, ValidacaoCampos.EAN_MIN, ValidacaoCampos.EAN_MAX),
+                    Toast.LENGTH_SHORT
+                ).show()
+                vibrarErro()
+                return@setOnEnterListener
+            }
 
-            eanAtual = texto.trim()
+            eanAtual = valor
             binding.etEan.isEnabled = false
             binding.etQtdCaixas.isEnabled = true
             atualizarEtapaVisivel()
@@ -185,8 +217,12 @@ class MainActivity : AppCompatActivity() {
             if (cdb == null || os == null || ean == null) return@setOnEnterListener
             
             val qtd = texto.toIntOrNull() ?: 1
-            if (qtd <= 0) {
-                Toast.makeText(this, "Quantidade inválida", Toast.LENGTH_SHORT).show()
+            if (qtd <= 0 || qtd > ValidacaoCampos.QTD_CAIXAS_MAX) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.erro_qtd_caixas_invalida, ValidacaoCampos.QTD_CAIXAS_MAX),
+                    Toast.LENGTH_SHORT
+                ).show()
                 vibrarErro()
                 return@setOnEnterListener
             }
@@ -319,11 +355,12 @@ class MainActivity : AppCompatActivity() {
     // ── Edição de registro ──────────────────────────────────────────────
 
     private fun mostrarDialogEditar(registro: ScanRecord) {
-        // Na coletora, o layout do diálogo vem dentro de um ScrollView (o AlertDialog
-        // não rola uma view customizada por conta própria); em qualquer outro
-        // aparelho, o layout padrão continua exatamente como era.
-        val dialogLayoutRes =
-            if (isColetora(this)) R.layout.dialog_edit_scan_coletora else R.layout.dialog_edit_scan
+        // Na coletora, o layout do diálogo embute o próprio título e os próprios
+        // botões (veja o comentário em dialog_edit_scan_coletora.xml); em qualquer
+        // outro aparelho, o layout padrão e os botões do AlertDialog continuam
+        // exatamente como eram.
+        val coletora = isColetora(this)
+        val dialogLayoutRes = if (coletora) R.layout.dialog_edit_scan_coletora else R.layout.dialog_edit_scan
         val dialogBinding = DialogEditScanBinding.bind(layoutInflater.inflate(dialogLayoutRes, null))
 
         // Preencher campos com valores atuais
@@ -332,57 +369,120 @@ class MainActivity : AppCompatActivity() {
         dialogBinding.etEditEan.setText(registro.ean)
         dialogBinding.etEditQtdCaixas.setText(registro.quantidadeCaixas.toString())
 
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.editar_registro)
-            .setView(dialogBinding.root)
-            .setPositiveButton(R.string.salvar, null) // setado depois para não fechar auto
-            .setNegativeButton(R.string.cancelar, null)
-            .setNeutralButton(R.string.excluir, null) // setado depois para confirmação
-            .create()
+        fun salvar(dialog: AlertDialog) {
+            val novoCdb = dialogBinding.etEditCdb.text.toString().trim()
+            val novoOs = dialogBinding.etEditOs.text.toString().trim()
+            val novoEan = dialogBinding.etEditEan.text.toString().trim()
+            val novaQtdTexto = dialogBinding.etEditQtdCaixas.text.toString().trim()
 
-        dialog.setOnShowListener {
-            // Botão Salvar
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val novoCdb = dialogBinding.etEditCdb.text.toString().trim()
-                val novoOs = dialogBinding.etEditOs.text.toString().trim()
-                val novoEan = dialogBinding.etEditEan.text.toString().trim()
-                val novaQtdTexto = dialogBinding.etEditQtdCaixas.text.toString().trim()
-
-                if (novoCdb.isBlank() || novoEan.isBlank()) {
-                    Toast.makeText(this, "CDB e EAN são obrigatórios", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-                
-                val novaQtd = novaQtdTexto.toIntOrNull() ?: 1
-                if (novaQtd <= 0) {
-                    Toast.makeText(this, "Quantidade inválida", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-
-                val registroAtualizado = registro.copy(cdb = novoCdb, os = novoOs, ean = novoEan, quantidadeCaixas = novaQtd)
-                lifecycleScope.launch {
-                    runCatching { db.scanDao().update(registroAtualizado) }
-                        .onSuccess {
-                            Toast.makeText(this@MainActivity, R.string.registro_atualizado, Toast.LENGTH_SHORT).show()
-                            carregarRecentes()
-                        }
-                        .onFailure {
-                            Toast.makeText(this@MainActivity, R.string.erro_atualizar_registro, Toast.LENGTH_SHORT).show()
-                        }
-                }
-                dialog.dismiss()
+            if (novoCdb.isBlank() || novoEan.isBlank()) {
+                Toast.makeText(this, "CDB e EAN são obrigatórios", Toast.LENGTH_SHORT).show()
+                return
+            }
+            if (!ValidacaoCampos.cdbValido(novoCdb)) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.erro_cdb_invalido, ValidacaoCampos.CDB_MIN, ValidacaoCampos.CDB_MAX),
+                    Toast.LENGTH_SHORT
+                ).show()
+                return
+            }
+            if (novoOs.isNotBlank() && !ValidacaoCampos.osValido(novoOs)) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.erro_os_invalido, ValidacaoCampos.OS_MIN, ValidacaoCampos.OS_MAX),
+                    Toast.LENGTH_SHORT
+                ).show()
+                return
+            }
+            if (!ValidacaoCampos.eanValido(novoEan)) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.erro_ean_invalido, ValidacaoCampos.EAN_MIN, ValidacaoCampos.EAN_MAX),
+                    Toast.LENGTH_SHORT
+                ).show()
+                return
             }
 
-            // Botão Excluir (neutro) — pedir confirmação
-            val btnExcluir = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
-            btnExcluir.setTextColor(ContextCompat.getColor(this, R.color.error))
-            btnExcluir.setOnClickListener {
+            val novaQtd = novaQtdTexto.toIntOrNull() ?: 1
+            if (novaQtd <= 0 || novaQtd > ValidacaoCampos.QTD_CAIXAS_MAX) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.erro_qtd_caixas_invalida, ValidacaoCampos.QTD_CAIXAS_MAX),
+                    Toast.LENGTH_SHORT
+                ).show()
+                return
+            }
+
+            val registroAtualizado = registro.copy(cdb = novoCdb, os = novoOs, ean = novoEan, quantidadeCaixas = novaQtd)
+            lifecycleScope.launch {
+                runCatching { db.scanDao().update(registroAtualizado) }
+                    .onSuccess {
+                        Toast.makeText(this@MainActivity, R.string.registro_atualizado, Toast.LENGTH_SHORT).show()
+                        carregarRecentes()
+                    }
+                    .onFailure {
+                        Toast.makeText(this@MainActivity, R.string.erro_atualizar_registro, Toast.LENGTH_SHORT).show()
+                    }
+            }
+            dialog.dismiss()
+        }
+
+        if (coletora) {
+            // Sem setTitle()/setPositiveButton() aqui: o AlertDialog reserva pra
+            // eles um orçamento de altura fixo e pequeno (topPanel/buttonPanel),
+            // que empilha os 3 botões verticalmente numa tela estreita e exige
+            // rolar até "Excluir". Título e botões já vêm dentro do próprio
+            // layout, como um único customPanel — os botões (fora do
+            // NestedScrollView, que usa layout_weight para dividir o espaço
+            // restante com os campos) ficam sempre visíveis, sem precisar rolar.
+            val dialog = MaterialAlertDialogBuilder(this)
+                .setView(dialogBinding.root)
+                .create()
+
+            dialog.setOnShowListener {
+                // A altura da janela precisa ser um valor exato em pixels (não
+                // WRAP_CONTENT) para o layout_weight do ScrollView funcionar: é
+                // isso que garante que os campos ocupem só o espaço que sobra
+                // depois do título e dos botões, sem nunca invadir a área deles.
+                val alturaTela = resources.displayMetrics.heightPixels
+                dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, (alturaTela * 0.92f).toInt())
+            }
+
+            dialogBinding.root.findViewById<Button>(R.id.btnSalvarColetora).setOnClickListener {
+                salvar(dialog)
+            }
+            dialogBinding.root.findViewById<Button>(R.id.btnCancelarColetora).setOnClickListener {
+                dialog.dismiss()
+            }
+            dialogBinding.root.findViewById<Button>(R.id.btnExcluirColetora).setOnClickListener {
                 confirmarExcluirRegistro(registro)
                 dialog.dismiss()
             }
-        }
 
-        dialog.show()
+            dialog.show()
+        } else {
+            val dialog = MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.editar_registro)
+                .setView(dialogBinding.root)
+                .setPositiveButton(R.string.salvar, null) // setado depois para não fechar auto
+                .setNegativeButton(R.string.cancelar, null)
+                .setNeutralButton(R.string.excluir, null) // setado depois para confirmação
+                .create()
+
+            dialog.setOnShowListener {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { salvar(dialog) }
+
+                val btnExcluir = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+                btnExcluir.setTextColor(ContextCompat.getColor(this, R.color.error))
+                btnExcluir.setOnClickListener {
+                    confirmarExcluirRegistro(registro)
+                    dialog.dismiss()
+                }
+            }
+
+            dialog.show()
+        }
     }
 
     private fun confirmarExcluirRegistro(registro: ScanRecord) {

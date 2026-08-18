@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: coletor_produtividade_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: coletor_produtividade
+      POSTGRES_USER: coletor
+      POSTGRES_PASSWORD: coletor
+    ports:
+      - "5432:5432"
+    volumes:
+      - coletor_produtividade_pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  coletor_produtividade_pgdata:

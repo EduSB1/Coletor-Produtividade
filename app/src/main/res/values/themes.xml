@@ -31,4 +31,10 @@
         <item name="boxStrokeColor">@color/outline</item>
         <item name="hintTextColor">@color/text_secondary</item>
     </style>
+
+    <!-- Rótulo (hint) maior usado só no diálogo de edição da coletora, onde a
+         tela física de 480x800px torna o rótulo padrão (~12sp) difícil de ler. -->
+    <style name="TextAppearance.Coletor.DialogHint" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">16sp</item>
+    </style>
 </resources>

@@ -4,71 +4,37 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Barcode lines (7 bars representing a barcode) -->
-    <!-- Bar 1 (thin) -->
+    <!-- Cartão sutil por trás do código de barras, ecoando o estilo de card do app -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M30,36 L32,36 L32,62 L30,62 Z" />
-    <!-- Bar 2 (thick) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,36 L38,36 L38,62 L34,62 Z" />
-    <!-- Bar 3 (thin) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M40,36 L42,36 L42,62 L40,62 Z" />
-    <!-- Bar 4 (medium) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M44,36 L47,36 L47,62 L44,62 Z" />
-    <!-- Bar 5 (thin) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M49,36 L51,36 L51,62 L49,62 Z" />
-    <!-- Bar 6 (thick) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M53,36 L57,36 L57,62 L53,62 Z" />
-    <!-- Bar 7 (thin) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M59,36 L61,36 L61,62 L59,62 Z" />
-    <!-- Bar 8 (medium) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M63,36 L66,36 L66,62 L63,62 Z" />
-    <!-- Bar 9 (thin) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M68,36 L70,36 L70,62 L68,62 Z" />
+        android:fillColor="#14FFFBFE"
+        android:pathData="M34,34 h40 a10,10 0,0 1,10 10 v20 a10,10 0,0 1,-10 10 h-40 a10,10 0,0 1,-10 -10 v-20 a10,10 0,0 1,10 -10 Z" />
 
-    <!-- Scanner laser line (red horizontal beam over barcode) -->
-    <path
-        android:fillColor="#FF5252"
-        android:pathData="M27,48.5 L73,48.5 L73,49.5 L27,49.5 Z" />
+    <!-- Barras do código de barras -->
+    <path android:fillColor="#FFFFFF" android:pathData="M30,40 L32.4,40 L32.4,66 L30,66 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M35.2,40 L39.6,40 L39.6,66 L35.2,66 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M41.8,40 L44.2,40 L44.2,66 L41.8,66 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M46.4,40 L49.8,40 L49.8,66 L46.4,66 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M52,40 L54.4,40 L54.4,66 L52,66 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M56.6,40 L61,40 L61,66 L56.6,66 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M63.2,40 L65.6,40 L65.6,66 L63.2,66 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M67.8,40 L71.2,40 L71.2,66 L67.8,66 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M73.4,40 L75.8,40 L75.8,66 L73.4,66 Z" />
 
-    <!-- Scanner beam glow -->
+    <!-- Linha de leitura, no tom primary_container do app, para coesão -->
     <path
-        android:fillColor="#44FF5252"
-        android:pathData="M27,47.5 L73,47.5 L73,50.5 L27,50.5 Z" />
+        android:fillColor="#D5EAE2"
+        android:pathData="M27,52.1 L81,52.1 L81,53.9 L27,53.9 Z" />
 
-    <!-- Checkmark circle (bottom right - productivity/done indicator) -->
+    <!-- Selo de confirmação -->
     <path
-        android:fillColor="#4CAF50"
-        android:pathData="M67,62 m-9,0 a9,9 0,1 1,18 0 a9,9 0,1 1,-18 0" />
-
-    <!-- Checkmark inside circle -->
+        android:fillColor="#FFFBFE"
+        android:pathData="M68,66 m-11,0 a11,11 0,1 1,22 0 a11,11 0,1 1,-22 0" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M63.5,62 L66,64.5 L71,59.5"
-        android:strokeWidth="2"
-        android:strokeColor="#FFFFFF"
+        android:fillColor="#00000000"
+        android:pathData="M63,66 L66.7,69.7 L73.5,61.5"
+        android:strokeColor="#245C4F"
+        android:strokeWidth="3.2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-
-    <!-- Subtle shadow under barcode for depth -->
-    <path
-        android:fillColor="#11000000"
-        android:pathData="M30,63 Q50,67 70,63 L70,65 Q50,69 30,65 Z" />
 
 </vector>

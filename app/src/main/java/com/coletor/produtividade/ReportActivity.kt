@@ -37,6 +37,7 @@ class ReportActivity : AppCompatActivity() {
         binding.tvData.text = getString(R.string.relatorio_data, formatoData.format(Date()))
 
         binding.btnExportarCsv.setOnClickListener { exportarCsv() }
+        binding.btnEnviarServidor.setOnClickListener { enviarParaServidor() }
 
         carregarRelatorio()
     }
@@ -67,11 +68,13 @@ class ReportActivity : AppCompatActivity() {
                 binding.tvVazio.visibility = if (registros.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
                 binding.rvRelatorio.visibility = if (registros.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
                 binding.btnExportarCsv.isEnabled = registros.isNotEmpty()
+                binding.btnEnviarServidor.isEnabled = registros.isNotEmpty()
             }.onFailure {
                 binding.tvVazio.setText(R.string.erro_carregar_relatorio)
                 binding.tvVazio.visibility = android.view.View.VISIBLE
                 binding.rvRelatorio.visibility = android.view.View.GONE
                 binding.btnExportarCsv.isEnabled = false
+                binding.btnEnviarServidor.isEnabled = false
             }
             binding.progressBar.visibility = android.view.View.GONE
         }
@@ -102,6 +105,38 @@ class ReportActivity : AppCompatActivity() {
                     ).show()
                 }
             binding.btnExportarCsv.isEnabled = true
+        }
+    }
+
+    private fun enviarParaServidor() {
+        if (registrosDoDia.isEmpty()) {
+            android.widget.Toast.makeText(this, "Nenhuma bipagem hoje ainda", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        lifecycleScope.launch {
+            binding.btnEnviarServidor.isEnabled = false
+            binding.btnEnviarServidor.text = getString(R.string.enviando_para_servidor)
+
+            when (val resultado = ScanSyncService.enviar(this@ReportActivity, registrosDoDia)) {
+                is ScanSyncService.Resultado.Sucesso -> {
+                    android.widget.Toast.makeText(
+                        this@ReportActivity,
+                        getString(R.string.envio_concluido, resultado.salvos, resultado.duplicados),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+                is ScanSyncService.Resultado.Erro -> {
+                    android.widget.Toast.makeText(
+                        this@ReportActivity,
+                        getString(R.string.erro_enviar_servidor, resultado.mensagem),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+
+            binding.btnEnviarServidor.text = getString(R.string.enviar_para_servidor)
+            binding.btnEnviarServidor.isEnabled = true
         }
     }
 }

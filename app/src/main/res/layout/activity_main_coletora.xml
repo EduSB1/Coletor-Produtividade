@@ -23,21 +23,13 @@
         app:title="@string/app_name"
         app:titleTextAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
-    <!--
-        O cartão de endereço + campo da etapa ativa fica num scroll com altura
-        limitada a uma fração da tela: na coletora, isso garante que a lista de
-        bipagens recentes e o botão de relatório nunca fiquem espremidos fora
-        da área visível, mesmo que o conteúdo do topo cresça (ex: mensagem de
-        status com duas linhas).
-    -->
+    <!-- O cabeçalho ocupa apenas o espaço realmente usado pela etapa ativa. -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/contentHeaderScroll"
         android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         android:fillViewport="false"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHeight_default="percent"
-        app:layout_constraintHeight_percent="0.44"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolbar">
 
@@ -106,7 +98,8 @@
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"
                     android:imeOptions="actionNext"
-                    android:inputType="text"
+                    android:inputType="number"
+                    android:maxLength="6"
                     android:maxLines="1"
                     android:minHeight="48dp"
                     android:textSize="17sp" />
@@ -127,7 +120,8 @@
                     android:enabled="false"
                     android:importantForAutofill="no"
                     android:imeOptions="actionNext"
-                    android:inputType="text"
+                    android:inputType="number"
+                    android:maxLength="10"
                     android:maxLines="1"
                     android:minHeight="48dp"
                     android:textSize="17sp" />
@@ -148,7 +142,8 @@
                     android:enabled="false"
                     android:importantForAutofill="no"
                     android:imeOptions="actionNext"
-                    android:inputType="text"
+                    android:inputType="number"
+                    android:maxLength="14"
                     android:maxLines="1"
                     android:minHeight="48dp"
                     android:textSize="17sp" />
@@ -170,6 +165,7 @@
                     android:importantForAutofill="no"
                     android:imeOptions="actionDone"
                     android:inputType="number"
+                    android:maxLength="3"
                     android:maxLines="1"
                     android:minHeight="48dp"
                     android:text="1"
@@ -203,7 +199,7 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Título "Últimas bipagens" + Botão Limpar Histórico -->
+    <!-- Título "Últimas bipagens" -->
     <LinearLayout
         android:id="@+id/headerRecentes"
         android:layout_width="0dp"
@@ -224,18 +220,6 @@
             android:layout_weight="1"
             android:text="@string/ultimas_bipagens"
             android:textAppearance="@style/TextAppearance.Material3.TitleSmall" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnLimparHistorico"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:textColor="@color/error"
-            app:icon="@drawable/ic_delete"
-            app:iconGravity="textStart"
-            app:iconSize="18dp"
-            app:iconTint="@color/error"
-            android:text="@string/limpar_historico" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -247,7 +231,7 @@
         android:paddingTop="2dp"
         android:paddingEnd="6dp"
         android:paddingBottom="6dp"
-        app:layout_constraintBottom_toTopOf="@id/btnRelatorio"
+        app:layout_constraintBottom_toTopOf="@id/footerAcoes"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/headerRecentes" />
@@ -261,24 +245,52 @@
         android:text="@string/nenhuma_bipagem_recente"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
         android:textColor="@color/text_secondary"
-        app:layout_constraintBottom_toTopOf="@id/btnRelatorio"
+        app:layout_constraintBottom_toTopOf="@id/footerAcoes"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/headerRecentes" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnRelatorio"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+    <!-- "Limpar histórico" mora aqui, ao lado de "Ver relatório do dia", em vez de
+         ao lado do título "Últimas bipagens" (era fácil de tocar sem querer ali). -->
+    <LinearLayout
+        android:id="@+id/footerAcoes"
         android:layout_width="0dp"
         android:layout_height="48dp"
         android:layout_marginStart="10dp"
         android:layout_marginEnd="10dp"
         android:layout_marginBottom="6dp"
-        android:text="@string/ver_relatorio"
-        app:icon="@drawable/ic_report"
-        app:iconGravity="textStart"
+        android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLimparHistorico"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="4dp"
+            android:contentDescription="@string/limpar_historico"
+            android:insetLeft="0dp"
+            android:insetRight="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            app:icon="@drawable/ic_delete"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp"
+            app:iconTint="@color/error" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRelatorio"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="@string/ver_relatorio"
+            app:icon="@drawable/ic_report"
+            app:iconGravity="textStart" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
