@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+*/build/
+.kotlin/
+
+# Local configuration (SDK path is machine-specific)
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+release/
+
+# Signing material — never commit
+*.jks
+*.keystore
+keystore.properties
+
+# Spreadsheets and data dumps used while testing
+*.xls
+*.xlsx
+*.csv
+
+# OS files
+.DS_Store
+Thumbs.db

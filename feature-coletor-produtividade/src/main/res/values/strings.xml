@@ -1,0 +1,70 @@
+<resources>
+    <string name="titulo_coletor_produtividade">Coletor de Produtividade</string>
+    <string name="proximo_passo">Siga a ordem dos campos para registrar um item</string>
+    <string name="relatorio_do_dia">Relatório do Dia</string>
+    <string name="nenhum_endereco">Nenhum endereço bipado</string>
+    <string name="nenhum_endereco_descricao">Bipe um endereço para começar</string>
+    <string name="passo_cdb">1. Bipe o CDB do endereço</string>
+    <string name="passo_os">2. Bipe o número da O.S.</string>
+    <string name="passo_ean">3. Bipe o EAN do produto</string>
+    <string name="passo_qtd_caixas">4. Informe a quantidade de caixas</string>
+    <string name="trocar_endereco">Trocar endereço</string>
+    <string name="ultimas_bipagens">Últimas bipagens</string>
+    <string name="nenhuma_bipagem_recente">As bipagens recentes aparecerão aqui</string>
+    <string name="ver_relatorio">Ver relatório do dia</string>
+    <string name="compartilhar_csv">Compartilhar CSV</string>
+    <string name="compartilhar_relatorio">Compartilhar relatório</string>
+    <string name="registro_salvo">Registro salvo</string>
+    <string name="erro_salvar_registro">Não foi possível salvar. Bipe novamente.</string>
+    <string name="nenhuma_bipagem">Nenhuma bipagem registrada hoje.</string>
+    <string name="erro_carregar_relatorio">Não foi possível carregar o relatório.</string>
+    <string name="erro_exportar_csv">Não foi possível gerar o CSV.</string>
+    <string name="enviar_para_servidor">Enviar para o servidor</string>
+    <string name="enviando_para_servidor">Enviando…</string>
+    <string name="envio_concluido">Enviado: %1$d novo(s), %2$d já existente(s)</string>
+    <string name="erro_enviar_servidor">Falha ao enviar: %1$s</string>
+    <string name="resumo_relatorio">Total de itens bipados: %1$d • Endereços visitados: %2$d</string>
+    <string name="carregando">Carregando relatório</string>
+    <string name="relatorio_data">Relatório de %1$s</string>
+    <string name="voltar">Voltar</string>
+    <string name="endereco_atual">Endereço %1$s</string>
+    <string name="os_atual">O.S. %1$s</string>
+    <plurals name="itens_bipados">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d itens</item>
+    </plurals>
+    <string name="descricao_registro">%1$s, CDB %2$s, O.S. %3$s, EAN %4$s</string>
+    <plurals name="descricao_registro_caixas">
+        <item quantity="one">%1$d caixa</item>
+        <item quantity="other">%1$d caixas</item>
+    </plurals>
+    <string name="cdb_valor">CDB  %1$s</string>
+    <string name="os_valor">O.S.  %1$s</string>
+    <string name="ean_valor">EAN  %1$s</string>
+    <string name="qtd_caixas_valor">%1$s Cx</string>
+
+    <!-- Edição de registro -->
+    <string name="editar_registro">Editar registro</string>
+    <string name="salvar">Salvar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="excluir">Excluir</string>
+    <string name="registro_atualizado">Registro atualizado</string>
+    <string name="registro_excluido">Registro excluído</string>
+    <string name="erro_atualizar_registro">Não foi possível atualizar o registro.</string>
+    <string name="erro_cdb_invalido">CDB inválido. Use só números, de %1$d a %2$d dígitos.</string>
+    <string name="erro_os_invalido">O.S. inválida. Use só números, de %1$d a %2$d dígitos.</string>
+    <string name="erro_ean_invalido">EAN inválido. Use só números, de %1$d a %2$d dígitos.</string>
+    <string name="erro_qtd_caixas_invalida">Quantidade inválida. Use de 1 a %1$d.</string>
+    <string name="campo_cdb">CDB (Endereço)</string>
+    <string name="campo_os">O.S.</string>
+    <string name="campo_ean">EAN (Produto)</string>
+    <string name="campo_qtd_caixas">Qtd. Caixas</string>
+
+    <!-- Limpar histórico -->
+    <string name="limpar_historico">Limpar histórico</string>
+    <string name="confirmar_limpar_titulo">Limpar histórico</string>
+    <string name="confirmar_limpar_mensagem">Tem certeza que deseja limpar todo o histórico de bipagens?</string>
+    <string name="historico_limpo">Histórico limpo</string>
+    <string name="confirmar_excluir_titulo">Excluir registro</string>
+    <string name="confirmar_excluir_mensagem">Deseja excluir este registro?</string>
+</resources>

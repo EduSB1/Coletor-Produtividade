@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mesma paleta escura do app-casca e do módulo Contagem de Endereços. -->
+    <color name="primary">#3B82F6</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#1E3A8A</color>
+    <color name="on_primary_container">#DBEAFE</color>
+    <color name="surface">#1E293B</color>
+    <color name="surface_variant">#334155</color>
+    <color name="surface_status">#16243D</color>
+    <color name="outline">#64748B</color>
+    <color name="divider">#334155</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="scan_accent">#3B82F6</color>
+    <color name="success">#22C55E</color>
+    <color name="error">#EF4444</color>
+    <color name="white">#FFFFFF</color>
+</resources>
