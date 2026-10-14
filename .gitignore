@@ -30,6 +30,8 @@ keystore.properties
 *.xls
 *.xlsx
 *.csv
+# ...except the fictional sample data shipped with the repo
+!examples/*.csv
 
 # OS files
 .DS_Store

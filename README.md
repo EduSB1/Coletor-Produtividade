@@ -91,6 +91,10 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 
 Requires the Android SDK with API 34 and JDK 17. Open it in Android Studio and it syncs as-is.
 
+To try the location count without real data, import
+[`examples/sample_locations.csv`](examples/sample_locations.csv) from the app's
+**Importar** tab — twelve fictional warehouse positions.
+
 ### Pointing it at your backend
 
 The sync backend URL is **not hard-coded**. It comes from a Gradle property:
@@ -112,22 +116,39 @@ It reaches the app as `BuildConfig.API_BASE_URL`. If your backend runs without T
 
 ## Screenshots
 
-### Project structure
+### Home — both tools in one app
 
-![Project structure](docs/screenshots/project-structure.png)
+<img src="docs/screenshots/home.png" width="300">
 
-### Build and tests
+### Productivity collector
 
-![Build and tests](docs/screenshots/build-and-tests.png)
+| | |
+|---|---|
+| <img src="docs/screenshots/coletor-scanning.png" width="280"> | <img src="docs/screenshots/coletor-report.png" width="280"> |
+| **Scanning** — each record keeps its location, work order, barcode and quantity | **Daily report** — totals for the shift, with sync and CSV export |
 
-> Still to capture, on a device or emulator:
+<img src="docs/screenshots/csv-export.png" width="300">
+
+CSV export leaves through the Android share sheet, so the operator can send the shift from the device.
+
+### Stock location count
+
+| | |
+|---|---|
+| <img src="docs/screenshots/contagem-import.png" width="280"> | <img src="docs/screenshots/contagem-timer.png" width="280"> |
+| **Spreadsheet import** — the expected location list loads from CSV or XLS | **Timed count** — each position is timed, which is what turns a count into a productivity metric |
+| <img src="docs/screenshots/contagem-finish.png" width="280"> | <img src="docs/screenshots/contagem-report.png" width="280"> |
+| **Finishing a position** — elapsed time and an OK / discrepancy status | **Report** — totals, average time per position, filters and CSV export |
+
+> **A note on these captures:** the three inner screens set `FLAG_SECURE`, which blocks
+> screenshots by design. These images came from a throwaway local build with that flag
+> disabled; the published code keeps the protection.
 >
-> - [ ] **`home.png`** — the launcher screen with both modules.
-> - [ ] **`coletor-scanning.png`** — the productivity collector mid-scan, with records in the list.
-> - [ ] **`coletor-report.png`** — the shift report screen.
-> - [ ] **`contagem-camera.png`** — the camera scanner recognising a barcode. The most visual shot in the app.
-> - [ ] **`contagem-list.png`** — a location count in progress, expected versus counted.
-> - [ ] **`csv-export.png`** — the Android share sheet exporting a CSV.
+> The sample data is fictional — the location list comes from
+> [`examples/sample_locations.csv`](examples/sample_locations.csv), which you can import
+> to try the app yourself.
+>
+> The interface ships in Portuguese (pt-BR).
 
 ---
 
