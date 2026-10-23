@@ -152,6 +152,16 @@ CSV export leaves through the Android share sheet, so the operator can send the 
 
 ---
 
+## Need an app or a backend like this?
+
+This one is Android, but the work behind it — offline-first storage, syncing
+to a backend, turning scans into a usable export — is the kind of thing I take
+on as freelance work. Start here: **[my Fiverr profile](https://www.fiverr.com/eduhz02)**, or go
+straight to **[a custom Python script or service](https://www.fiverr.com/eduhz02/automate-your-repetitive-tasks-with-a-custom-python-script)** if the piece
+you need is on the server side.
+
+---
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
